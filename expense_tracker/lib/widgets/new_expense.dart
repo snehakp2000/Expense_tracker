@@ -75,82 +75,93 @@ class _NewExpenseState extends State<NewExpense> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 48, 16, 16),
-      child: Column(
-        children: [
-          TextField(
-            controller: _textController,
-            maxLength: 50,
-            decoration: InputDecoration(label: Text('Title')),
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _amountController,
-                  maxLength: 50,
-                  decoration: InputDecoration(
-                    prefixText: '\$',
-                    label: Text('Amount'),
-                  ),
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.center,
+    final keyboardspacing = MediaQuery.of(context).viewInsets.bottom;
+    return LayoutBuilder(
+      builder: (cnt, constarints) {
+        final width = constarints.maxWidth;
+        return SizedBox(
+          height: double.infinity,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16, 48, 16, keyboardspacing + 16),
+              child: Column(
                 children: [
-                  Text(
-                    _selectedDate == null
-                        ? 'No Date Chosen'
-                        : formater.format(_selectedDate!),
+                  TextField(
+                    controller: _textController,
+                    maxLength: 50,
+                    decoration: InputDecoration(label: Text('Title')),
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _amountController,
+                          maxLength: 50,
+                          decoration: InputDecoration(
+                            prefixText: '\$',
+                            label: Text('Amount'),
+                          ),
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            _selectedDate == null
+                                ? 'No Date Chosen'
+                                : formater.format(_selectedDate!),
+                          ),
+                        ],
+                      ),
+                      IconButton(
+                        onPressed: _presentDate,
+                        icon: Icon(Icons.calendar_month),
+                      ),
+                    ],
+                  ),
+
+                  Row(
+                    children: [
+                      DropdownButton(
+                        value: _selectedValue,
+                        items: Category.values
+                            .map(
+                              (category) => DropdownMenuItem(
+                                value: category,
+                                child: Text(category.name.toUpperCase()),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          setState(() {
+                            _selectedValue = value;
+                          });
+                        },
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        child: Text("Cancel"),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          _submitData();
+                        },
+                        child: Text("Save Expense"),
+                      ),
+                    ],
                   ),
                 ],
               ),
-              IconButton(
-                onPressed: _presentDate,
-                icon: Icon(Icons.calendar_month),
-              ),
-            ],
+            ),
           ),
-
-          Row(
-            children: [
-              DropdownButton(
-                value: _selectedValue,
-                items: Category.values
-                    .map(
-                      (category) => DropdownMenuItem(
-                        value: category,
-                        child: Text(category.name.toUpperCase()),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) {
-                  if (value == null) {
-                    return;
-                  }
-                  setState(() {
-                    _selectedValue = value;
-                  });
-                },
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: Text("Cancel"),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  _submitData();
-                },
-                child: Text("Save Expense"),
-              ),
-            ],
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
